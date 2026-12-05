@@ -1,15 +1,18 @@
 {% extends 'base.html' %}
 {% block title %}Shop | The Happy Knots{% endblock %}
-{% block head %}<link rel="preload" href="/static/assets/featured/pink-crochet-bag.webp" as="image" fetchpriority="high">{% endblock %}
+{% block head %}<link rel="preload" href="/static/assets/featured/pink-crochet-bag.webp" as="image" fetchpriority="high"><link rel="stylesheet" href="/static/christmas.css?v=3"><script src="/static/christmas.js?v=1" defer></script>{% endblock %}
 {% block body %}
 <div class="announcement">Handmade in India by Rakhi Dixit</div>
-<header class="site-header">
-  <a href="/" class="logo"><img src="/static/assets/happy-knots-logo.webp" alt="The Happy Knots"></a>
+<header class="site-header christmas-header">
+  <div class="christmas-lights" aria-hidden="true">{% for strand in range(4) %}<div class="christmas-strand"><svg viewBox="0 0 300 44" preserveAspectRatio="none" focusable="false"><path d="M0 2 Q150 38 300 2"/><path class="christmas-wire-sketch" d="M0 3 Q148 40 300 3"/></svg>{% for bulb in range(6) %}<span class="christmas-bulb"></span>{% endfor %}</div>{% endfor %}</div>
+  <a href="/" class="logo christmas-logo"><img src="/static/assets/happy-knots-logo.webp" alt="The Happy Knots"><svg class="santa-hat" viewBox="0 0 110 80" aria-hidden="true" focusable="false"><path d="M15 59C23 39 32 9 56 8c21-1 36 13 38 32-7-7-14-11-22-11 2 9 6 20 10 30Z" fill="#c52d3b" stroke="#a52431" stroke-width="1.5" stroke-linejoin="round"/><path d="M25 49C33 29 39 16 53 13" fill="none" stroke="#e65b61" stroke-width="4" stroke-linecap="round"/><path d="M62 14c-1 15 2 28 10 40" fill="none" stroke="#a52431" stroke-width="2" opacity=".5"/><path d="M12 55Q47 48 83 55c7 1 8 14 1 16Q48 64 12 71c-7-1-7-14 0-16Z" fill="#fffaf0" stroke="#d7cebf" stroke-width="1.5"/><path d="M16 59Q48 53 79 59" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M85 31c4-4 7-2 9 0 5-1 8 2 7 6 4 4 2 8-2 9-1 5-6 6-9 3-5 1-9-2-8-6-4-4-1-9 3-12Z" fill="#fffaf0" stroke="#d7cebf" stroke-width="1.5"/></svg></a>
   <nav><a href="/shop">Shop</a><a href="/about">Our story</a></nav>
   {% set search_id = 'home-search' %}{% include 'search_box.html' %}
   <a class="account-link" href="{{ '/account' if customer else '/account/login' }}">{{ 'My account' if customer else 'Sign in' }}</a>
   {% include 'cart_button.html' %}
 </header>
+<div class="christmas-snow" aria-hidden="true"></div>
+<button class="snow-toggle" type="button" aria-pressed="false" hidden>Pause snow</button>
 <main>
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-copy">
