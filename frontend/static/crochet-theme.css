@@ -1,0 +1,72 @@
+:root{
+  --crochet-cotton:url('/static/assets/crochet/cotton-texture.webp');
+  --crochet-lace:url('/static/assets/crochet/scalloped-trim-seamless.webp');
+  --crochet-flower:url('/static/assets/crochet/flower-applique.webp');
+}
+
+body{position:relative;isolation:isolate}
+body::before{content:"";position:absolute;inset:0;z-index:-1;background-image:var(--crochet-cotton);background-size:340px;opacity:.14;mix-blend-mode:multiply;pointer-events:none}
+
+:where(.hero,.site-header,.account-header,.announcement,.product-info,.owner-panel,.login-card,.owner-mfa-card,.cookie-banner,.cookie-dialog,.journal-callout,.search-suggestions,.about-section,.test-payment-page){position:relative;isolation:isolate}
+:where(.hero,.site-header,.account-header,.announcement,.product-info,.owner-panel,.login-card,.owner-mfa-card,.cookie-banner,.cookie-dialog,.journal-callout,.search-suggestions,.about-section,.test-payment-page,.checkout-summary,.bag,.owner-sidebar)::before{
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background-image:var(--crochet-cotton);background-size:310px;opacity:.22;mix-blend-mode:multiply;pointer-events:none;
+}
+.checkout-summary,.bag,.owner-sidebar{isolation:isolate}
+.hero::before,.announcement::before,.owner-sidebar::before{opacity:.38}
+
+.site-header::after,.account-header::after{content:"";position:absolute;left:0;right:0;bottom:-23px;height:43px;background-image:var(--crochet-lace);background-repeat:repeat-x;background-size:320px 43px;background-position:center;pointer-events:none;z-index:3}
+.site-header,.account-header{border-bottom:1px dashed #c9cbbf;z-index:4}
+.hero-copy{position:relative;padding-bottom:110px}
+.hero-yarn-detail{position:absolute;right:24px;bottom:15px;width:145px;height:auto;pointer-events:none}
+
+:where(.button,.bag-button,.cookie-button,.shop-search button){position:relative;isolation:isolate;border-radius:8px;box-shadow:inset 0 1px 1px #ffffff20,0 2px 0 #193e3312}
+:where(.button,.bag-button,.cookie-button,.shop-search button)::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background-image:var(--crochet-cotton);background-size:220px;opacity:.3;mix-blend-mode:multiply;pointer-events:none}
+:where(.button,.bag-button,.cookie-button,.shop-search button)::after{content:"";position:absolute;inset:4px;border:1px dashed currentColor;border-radius:4px;opacity:.42;pointer-events:none}
+.button.secondary::after,.cookie-button.secondary::after{opacity:.2}
+.shop-search button{border-radius:999px}.shop-search button::after{border-radius:inherit}
+.bag-button{border-radius:14px}.bag-button::after{border-radius:10px}
+
+.product{padding:9px;border:1px dashed #c9cbbf;border-radius:15px;box-shadow:0 3px 0 #193e3308}
+.product-info{border-radius:0 0 8px 8px}
+.product-photo{border-radius:9px;outline:1px dashed #fffcf6;outline-offset:-8px}
+.product-photo::after{content:"";position:absolute;inset:7px;border:1px dashed #fffcf6;border-radius:5px;pointer-events:none}
+.product-detail-image{border-radius:14px;padding:8px;border:1px dashed #b7c0b3}
+.product-detail-image>img{border-radius:8px}
+.product-gallery button{border-style:dashed;border-radius:6px}
+.featured-tile,.about-portrait{border-radius:12px;outline:2px dashed #fffcf6;outline-offset:-9px}
+
+.featured-intro{position:relative;padding-right:100px}
+.featured-intro::after{content:"";position:absolute;right:0;top:8px;width:100px;height:86px;background:var(--crochet-flower) center/contain no-repeat;pointer-events:none}
+.catalog-results>h1::after,.about-page-hero>h1::after,.contact-page>h1::after{content:"";display:inline-block;vertical-align:middle;width:.9em;height:.8em;margin-left:.2em;background:var(--crochet-flower) center/contain no-repeat}
+:where(.section-head,.account-intro,.owner-heading,.reviews-heading){border-bottom:1px dashed #c9cbbf;padding-bottom:20px}
+.home-faq,.home-faq-list,.account-section,.checkout-section,.bag-footer,.footer-bottom{border-top-style:dashed}
+.home-faq-list details,.bag-head{border-bottom-style:dashed}
+.category-menu{border-right-style:dashed}
+.category-menu a{border-style:dashed}
+.category-menu a.selected{outline:1px dashed currentColor;outline-offset:-5px}
+.tag-list a,.badge,.discount-badge,.owner-status{border-radius:7px}
+.tag-list a{border-style:dashed}
+
+:where(.login-card,.owner-mfa-card,.owner-panel,.checkout-summary,.cookie-banner,.cookie-dialog,.test-payment-page,.journal-callout){border-radius:14px;outline:1px dashed #9aa69d;outline-offset:-8px}
+:where(input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea,select){border-style:dashed!important;border-radius:7px}
+:where(input,textarea,select):focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.shop-search{border-style:dashed}.shop-search input{border:0!important}
+.address-choice,.payment-choice,.saved-address,.account-order-row,.owner-product-list>article,.review-card{border-style:dashed;border-radius:9px}
+.owner-sidebar{border-right:2px dashed #ad8a5680}
+.owner-sidebar,.owner-main{min-width:0;max-width:100%}
+.owner-table-wrap,.owner-analytics,.owner-stat,.stats article{border-radius:9px}
+.owner-table-wrap{position:relative}
+.owner-table-wrap th,.owner-table-wrap td{border-bottom-style:dashed}
+.owner-image-previews figure{border-style:dashed;border-radius:8px}
+.owner-image-previews button{border:1px dashed currentColor;border-radius:5px;background:transparent;color:inherit;margin-top:8px;padding:6px 10px}
+.legal-copy,.journal-copy{border-left:2px dashed #c9cbbf;padding-left:clamp(18px,3vw,32px)}
+
+@media(max-width:850px){.category-menu{border-bottom-style:dashed}.hero-yarn-detail{width:125px;right:25px;bottom:12px}}
+@media(max-width:600px){
+  .hero-copy{padding-bottom:118px}
+  .hero-yarn-detail{width:128px;right:20px;bottom:7px}
+  .featured-intro{padding-right:66px}.featured-intro::after{width:66px;height:60px}
+  .product{padding:7px}.product-info{padding-inline:12px}
+  .site-header::after,.account-header::after{background-size:280px 38px;height:38px;bottom:-20px}
+}
+@media(prefers-reduced-motion:reduce){.button,.bag-button,.cookie-button,.shop-search button{transition:none}}

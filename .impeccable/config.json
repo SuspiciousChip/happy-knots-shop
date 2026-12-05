@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "frontend/templates/base.html"
+        ],
+        "createdAt": "2026-12-05T18:38:32.543Z",
+        "reason": "User explicitly requested keeping every existing colour, including the cream background."
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "frontend/templates/base.html"
+        ],
+        "createdAt": "2026-12-05T18:38:32.560Z",
+        "reason": "Existing Christmas LED lighting was explicitly approved by the user; it is outside this texture-only refinement."
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "frontend/templates/base.html"
+        ],
+        "createdAt": "2026-12-05T18:38:32.576Z",
+        "reason": "The user explicitly requested a glowing star on the Christmas tree and approved the resulting footer."
+      }
+    ]
+  }
+}
