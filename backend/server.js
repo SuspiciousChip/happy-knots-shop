@@ -13,7 +13,8 @@ import * as oidc from 'openid-client';
 import QRCode from 'qrcode';
 import { INDIAN_STATES_AND_UTS, parseAddress, isCompleteAddress, formatAddress } from './address.js';
 import { verifyRecaptcha } from './recaptcha.js';
-import { shippingPaise, FREE_SHIPPING_THRESHOLD_PAISE, STANDARD_SHIPPING_PAISE } from './shipping.js';
+import { FREE_SHIPPING_THRESHOLD_PAISE, STANDARD_SHIPPING_PAISE } from './shipping.js';
+import { orderTotals } from './order-totals.js';
 import { searchProducts } from './search.js';
 import { checkoutSelection, discountPercent, pricedLines, withOrderItemImages } from './catalog-options.js';
 import { createLiveOrder, createTestOrder, fetchLivePayment, fetchTestPayment, isCapturedPayment, liveCredentials, testCredentials, verifyPaymentSignature, verifyWebhookSignature } from './razorpay.js';
@@ -204,7 +205,7 @@ async function finaliseOnlinePayment(paymentRecord, razorpayPayment, changedBy =
         email: current.customer.email, phone: current.customer.phone, address: current.customer.address,
         address_line1: current.customer.address_line1, address_line2: current.customer.address_line2,
         landmark: current.customer.landmark, city: current.customer.city, state: current.customer.state,
-        pincode: current.customer.pincode, subtotal_paise: current.subtotal_paise,
+        pincode: current.customer.pincode, subtotal_paise: current.subtotal_paise, discount_paise: current.discount_paise || 0,
         shipping_paise: current.shipping_paise, partial_cod_fee_paise: current.partial_cod_fee_paise || 0,
         total_paise: current.payable_total_paise || current.amount_paise, balance_due_paise: current.balance_due_paise || 0,
         online_paid_paise: current.amount_paise, status: 'new',
@@ -449,7 +450,7 @@ app.post('/payments/test/start', testPaymentsOnly, customerOnly, csrf, wrap(asyn
   const subtotal = lines.reduce((sum, line) => sum + line.unit_price_paise * line.quantity, 0);
   if (!Number.isSafeInteger(subtotal) || (submitted.length && subtotal < 100)) return res.sendStatus(400);
   const isDemo = submitted.length === 0;
-  const amountPaise = isDemo ? 100 : subtotal + shippingPaise(subtotal);
+  const amountPaise = isDemo ? 100 : orderTotals(subtotal).total_paise;
   const token = random();
   const razorpayOrder = await createTestOrder({ amountPaise, receipt: `hk_test_${crypto.randomBytes(10).toString('hex')}` });
   await testPayments.insertOne({ _id: digest(token), customer_sub: res.locals.customer.sub,
@@ -490,8 +491,8 @@ app.post('/payments/razorpay/start', livePaymentsOnly, customerOnly, csrf, wrap(
   const items = pricedLines(selected, selection);
   if (!items) return errorPage(res, 'Bag changed', 'An item is no longer available in that quantity. Please review your bag.', 409);
   const subtotal = items.reduce((sum, item) => sum + item.unit_price_paise * item.quantity, 0);
-  const shipping = shippingPaise(subtotal);
-  const paymentPlan = paymentPlanTotals(subtotal + shipping, String(req.body.payment_plan || ''));
+  const totals = orderTotals(subtotal);
+  const paymentPlan = paymentPlanTotals(totals.total_paise, String(req.body.payment_plan || ''));
   if (!paymentPlan) return res.sendStatus(400);
   const amountPaise = paymentPlan.online_paise;
   const receiptKey = digest(`${req.body.checkout_token}:${paymentPlan.plan}`);
@@ -508,8 +509,8 @@ app.post('/payments/razorpay/start', livePaymentsOnly, customerOnly, csrf, wrap(
   };
   await onlinePayments.insertOne({
     _id: digest(token), public_token: publicToken, checkout_receipt_key: receiptKey,
-    customer_sub: res.locals.customer.sub, customer, items, subtotal_paise: subtotal,
-    shipping_paise: shipping, amount_paise: amountPaise, payment_plan: paymentPlan.plan,
+    customer_sub: res.locals.customer.sub, customer, items, subtotal_paise: subtotal, discount_paise: totals.discount_paise,
+    shipping_paise: totals.shipping_paise, amount_paise: amountPaise, payment_plan: paymentPlan.plan,
     partial_cod_fee_paise: paymentPlan.partial_cod_fee_paise, balance_due_paise: paymentPlan.balance_due_paise,
     payable_total_paise: paymentPlan.payable_total_paise, razorpay_order_id: razorpayOrder.id,
     status: 'pending', created_at: now(), expires_at: new Date(Date.now() + 7 * 86400000)
@@ -590,13 +591,13 @@ app.post('/orders-legacy-disabled', customerOnly, csrf, wrap(async (req, res) =>
       if (!items) throw Object.assign(new Error('An item is no longer available in that quantity. Please review your bag.'), { status: 409 });
       orderId = await nextId('orders', transaction);
       const subtotal = items.reduce((n, item) => n + item.unit_price_paise * item.quantity, 0);
-      const shipping = shippingPaise(subtotal);
-      const total = subtotal + shipping;
+      const totals = orderTotals(subtotal);
+      const total = totals.total_paise;
       const createdAt = now();
       await orders.insertOne({ id: orderId, customer_sub: res.locals.customer.sub, customer_name: customer.name, email: customer.email, phone: customer.phone,
         address: customer.address, address_line1: customer.address_line1, address_line2: customer.address_line2,
         landmark: customer.landmark, city: customer.city, state: customer.state, pincode: customer.pincode,
-        subtotal_paise: subtotal, shipping_paise: shipping, total_paise: total, status: 'new', status_history: [{ status: 'new', changed_at: createdAt, changed_by: 'customer' }], payment_method: 'cash_on_delivery', created_at: createdAt, items }, { session: transaction });
+        ...totals, status: 'new', status_history: [{ status: 'new', changed_at: createdAt, changed_by: 'customer' }], payment_method: 'cash_on_delivery', created_at: createdAt, items }, { session: transaction });
       for (const p of selected) {
         const qty = selection.totals.get(p.id);
         const revenue = items.filter(item => item.product_id === p.id).reduce((sum, item) => sum + item.unit_price_paise * item.quantity, 0);

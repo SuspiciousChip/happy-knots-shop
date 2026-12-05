@@ -1,0 +1,19 @@
+<aside class="christmas-offer-board" aria-labelledby="christmas-offer-title">
+  <svg class="crochet-snow-floor" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <defs><pattern id="snow-yarn-stitches" width="14" height="12" patternUnits="userSpaceOnUse"><path d="M1 1q1 5 6 9 5-4 6-9" fill="none" stroke="#d8dfd6" stroke-width="2" stroke-linecap="round"/><path d="M3 1q1 4 4 6" fill="none" stroke="#fffdf5" stroke-width="2" stroke-linecap="round"/></pattern></defs>
+    <path d="M0 28C180 2 330 14 500 49S860 85 1060 49s260-28 380-4v95H0Z" fill="#f2f2e7"/>
+    <path d="M0 28C180 2 330 14 500 49S860 85 1060 49s260-28 380-4v95H0Z" fill="url(#snow-yarn-stitches)"/>
+    <path d="M0 28C180 2 330 14 500 49S860 85 1060 49s260-28 380-4" fill="none" stroke="#fffdf4" stroke-width="7" stroke-linecap="round" stroke-dasharray="3 5"/>
+  </svg>
+  <div class="winter-sky" aria-hidden="true">{% for flake in range(14) %}<svg viewBox="0 0 40 40" style="--i:{{ flake }}" focusable="false"><path d="M20 3v34M5 11l30 18M5 29l30-18M15 7l5 5 5-5M15 33l5-5 5 5M6 17l7-2-1-7M28 32l-1-7 7-2M6 23l7 2-1 7M28 8l-1 7 7 2"/></svg>{% endfor %}</div>
+  <div class="christmas-offer-copy">
+    <span class="christmas-offer-season">A little Christmas joy</span>
+    <h2 id="christmas-offer-title">Make their Christmas.<br><em>Save 20%.</em></h2>
+    <p>On carts of <strong>₹500 or more</strong>. Your Christmas saving is applied automatically at checkout.</p>
+    <a class="christmas-gift-link" href="/shop">Find your Christmas gifts <span aria-hidden="true">→</span></a>
+    <small>Discount on items only. Shipping and COD charges excluded.</small>
+  </div>
+  <div class="crochet-tree-scene" aria-hidden="true"><span class="crochet-star-glow"></span><img src="/static/assets/christmas-crochet-tree.webp" width="1086" height="1448" alt="" loading="lazy" decoding="async"></div>
+  <img class="crochet-santa-scene" src="/static/assets/christmas-crochet-santa.webp" width="1774" height="887" alt="" aria-hidden="true" loading="lazy" decoding="async">
+  <button class="winter-motion-toggle" type="button" aria-pressed="false" hidden>Pause Christmas scene</button>
+</aside>

@@ -1,0 +1,26 @@
+.site-footer{background-color:#142c24;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='16' viewBox='0 0 12 16'%3E%3Cpath d='M1 1Q1 7 6 9Q11 7 11 1M1 9Q1 15 6 17Q11 15 11 9' fill='none' stroke='%235c7d67' stroke-opacity='.12' stroke-width='2'/%3E%3C/svg%3E")}
+.christmas-offer-board{position:relative;isolation:isolate;overflow:hidden;min-height:480px;padding:65px 24px 85px;background-color:#21483a;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='16' viewBox='0 0 12 16'%3E%3Cpath d='M1 1Q1 7 6 9Q11 7 11 1M1 9Q1 15 6 17Q11 15 11 9' fill='none' stroke='%2390af86' stroke-opacity='.11' stroke-width='2'/%3E%3Cpath d='M2 0Q2 6 6 8' fill='none' stroke='%230b281d' stroke-opacity='.2'/%3E%3C/svg%3E");border-block:5px solid #c3ac79;text-align:center}
+.christmas-offer-board::before,.christmas-offer-board::after{content:"";position:absolute;left:0;right:0;height:9px;border-block:2px dashed #f3e5c1;pointer-events:none;z-index:2;background:#79343a}
+.christmas-offer-board::before{top:3px}.christmas-offer-board::after{bottom:3px}
+.crochet-snow-floor{position:absolute;inset:auto 0 0;width:100%;height:100px;pointer-events:none}
+.christmas-offer-copy{position:relative;z-index:1;max-width:470px;margin:auto}
+.christmas-offer-season{display:block;color:#f0d399;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin-bottom:15px}
+.site-footer .christmas-offer-copy h2{font-size:clamp(34px,3.4vw,50px);line-height:1.12;color:#fff6e6;margin:0 0 16px}
+.christmas-offer-copy h2 em{color:#f0cf8e;font-style:normal}
+.christmas-offer-copy p{max-width:380px;margin:0 auto 20px;color:#f7f0e2;line-height:1.65;font-size:14px}
+.christmas-gift-link{display:inline-flex;align-items:center;gap:18px;padding:12px 20px;background:#f5e7c6;color:#183d35;text-decoration:none;font-weight:700;font-size:13px;border:2px dashed #997637;outline:3px solid #f5e7c6;border-radius:3px;transition:background .2s}
+.christmas-gift-link:hover{background:#fff5df}.christmas-gift-link:focus-visible,.winter-motion-toggle:focus-visible{outline:3px solid #fff6df;outline-offset:5px}
+.christmas-offer-copy small{display:block;margin-top:18px;color:#e0e9d8;font-size:11px;line-height:1.5}
+.crochet-tree-scene{position:absolute;bottom:23px;left:2%;width:clamp(245px,22vw,330px);aspect-ratio:1086/1448;pointer-events:none}
+.crochet-tree-scene img{position:relative;display:block;width:100%;height:auto}
+.crochet-star-glow{position:absolute;left:52.5%;top:6%;width:25%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ffe39acc 0%,#efbd4966 25%,#e6b44700 70%);filter:blur(4px);animation:crochet-star-light 3.5s ease-in-out infinite}
+@keyframes crochet-star-light{0%,100%{opacity:.35;scale:.9}50%{opacity:1;scale:1.2}}
+.crochet-santa-scene{position:absolute;bottom:67px;right:1.5%;width:clamp(300px,29vw,450px);height:auto;pointer-events:none;animation:winter-sleigh 6s ease-in-out infinite}
+@keyframes winter-sleigh{0%,100%{transform:translate(0,0) rotate(-1deg)}50%{transform:translate(-5px,-9px) rotate(1deg)}}
+.winter-sky{position:absolute;inset:0;pointer-events:none;overflow:hidden}.winter-sky svg{position:absolute;left:calc(var(--i)*7.6%);top:-40px;width:24px;height:24px;fill:none;stroke:#f0e3c4;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 2;opacity:.28;animation:winter-snow 19s linear infinite;animation-delay:calc(var(--i)*-1.6s)}
+@keyframes winter-snow{to{transform:translate(20px,850px) rotate(55deg)}}
+.winter-motion-toggle{position:absolute;right:20px;bottom:25px;z-index:3;background:#21483a;color:#f6ead5;border:1px dashed #d5c49a;border-radius:3px;padding:7px 10px;font-size:10px;cursor:pointer}.winter-motion-toggle:hover{background:#34614d}.winter-motion-toggle[hidden]{display:none}
+.christmas-offer-board.paused *{animation-play-state:paused}
+@media(max-width:1150px){.christmas-offer-board{padding-bottom:405px}.crochet-tree-scene{width:270px;left:5%;bottom:23px}.crochet-santa-scene{width:440px;right:3%;bottom:70px}}
+@media(max-width:700px){.christmas-offer-board{padding:42px 22px 460px}.crochet-snow-floor{height:245px}.crochet-tree-scene{width:225px;left:2%;bottom:155px}.crochet-santa-scene{width:min(85%,400px);right:2%;bottom:36px}.christmas-offer-copy p{font-size:13px}.winter-motion-toggle{right:12px;bottom:22px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){.christmas-offer-board *{animation:none!important;transition:none!important}.crochet-star-glow{opacity:.6}.winter-motion-toggle{display:none}}

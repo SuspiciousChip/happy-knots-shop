@@ -5,6 +5,7 @@
 <main class="test-payment-page live-payment-page">
   <span class="eyebrow">Secure online payment</span>
   <h1>Complete your payment.</h1>
+  {% if payment.discount_paise %}<p>Christmas saving (20%): <strong>−₹{{ payment.discount_paise|money }}</strong></p>{% endif %}
   {% if payment.payment_plan == 'partial_cod' %}<p>Partial COD advance and charge due now: <strong>₹{{ payment.amount_paise|money }}</strong></p><p>Remaining amount payable on delivery: <strong>₹{{ payment.balance_due_paise|money }}</strong></p>{% else %}<p>Order total: <strong>₹{{ payment.amount_paise|money }}</strong></p>{% endif %}
   <p>Your order is created only after Razorpay confirms that the payment has been captured.</p>
   <button class="button" id="payOnline" data-key="{{ key_id }}" data-order-id="{{ payment.razorpay_order_id }}" data-amount="{{ payment.amount_paise }}" data-name="{{ payment.customer.name }}" data-email="{{ payment.customer.email }}" data-contact="{{ payment.customer.phone }}">Continue to Razorpay</button>

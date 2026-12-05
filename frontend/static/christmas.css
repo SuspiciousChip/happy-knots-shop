@@ -3,11 +3,11 @@
 .santa-hat{position:absolute;width:58px;height:42px;top:-10px;left:39px;transform:rotate(-5deg);transform-origin:50% 80%;pointer-events:none}
 .christmas-lights{position:absolute;inset:0 0 auto;height:44px;display:flex;pointer-events:none;overflow:hidden}
 .christmas-strand{position:relative;width:25%;height:44px;flex:none}
-.christmas-strand svg{position:absolute;inset:0;width:100%;height:44px;fill:none;stroke:#355044;stroke-width:1.5;stroke-linecap:round}
-.christmas-wire-sketch{opacity:.3;stroke-width:.7}
-.christmas-bulb{--bulb:#c32d42;position:absolute;top:12px;left:8.33%;width:8px;height:13px;border:1px solid color-mix(in srgb,var(--bulb) 75%,#193e33);border-radius:40% 45% 50% 50%;background:var(--bulb);box-shadow:0 3px 8px color-mix(in srgb,var(--bulb) 30%,transparent);transform:translateX(-50%) rotate(12deg);transform-origin:50% -4px}
-.christmas-bulb::before{content:"";position:absolute;left:1px;top:-5px;width:4px;height:5px;background:#355044;border-radius:1px}
-.christmas-bulb::after{content:"";position:absolute;top:3px;left:1px;width:2px;height:5px;border-radius:50%;background:#fff9;transform:rotate(10deg)}
+.christmas-strand svg{position:absolute;inset:0;width:100%;height:44px;fill:none;stroke:#355044;stroke-width:3;stroke-linecap:round}
+.christmas-strand .christmas-wire-sketch{stroke:#93aa82;stroke-width:1.5;stroke-dasharray:1 3}
+.christmas-bulb{--bulb:#c32d42;position:absolute;top:12px;left:8.33%;width:10px;height:16px;border:1px solid color-mix(in srgb,var(--bulb) 75%,#193e33);border-radius:40% 45% 50% 50%;background-color:var(--bulb);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' viewBox='0 0 4 4'%3E%3Cpath d='M0 0Q0 2 2 3.5Q4 2 4 0' fill='none' stroke='%23fff' stroke-opacity='.42' stroke-width='.8'/%3E%3Cpath d='M.5 0Q.5 1.5 2 2.5' fill='none' stroke='%230b281d' stroke-opacity='.3' stroke-width='.5'/%3E%3C/svg%3E");box-shadow:0 3px 8px color-mix(in srgb,var(--bulb) 25%,transparent);transform:translateX(-50%) rotate(12deg);transform-origin:50% -4px}
+.christmas-bulb::before{content:"";position:absolute;left:2px;top:-5px;width:4px;height:5px;background:repeating-linear-gradient(0deg,#355044 0 1px,#93aa82 1px 2px);border-radius:1px}
+.christmas-bulb::after{content:"";position:absolute;inset:1px;border:1px dashed #fff5;border-radius:40% 45% 50% 50%}
 .christmas-bulb:nth-of-type(2){--bulb:#dca52d;left:25%;top:20px;transform:translateX(-50%) rotate(7deg)}
 .christmas-bulb:nth-of-type(3){--bulb:#2786c4;left:41.67%;top:24px;transform:translateX(-50%) rotate(3deg)}
 .christmas-bulb:nth-of-type(4){--bulb:#3c9860;left:58.33%;top:24px;transform:translateX(-50%) rotate(-3deg)}
