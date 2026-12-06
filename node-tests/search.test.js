@@ -24,3 +24,14 @@ test('owner supplied product keywords are searchable', () => {
   const products = [{ name: 'Crochet Decor', description: 'Handmade item', tags: ['Home Decor'], keywords: ['housewarming', 'gift'] }];
   assert.equal(searchProducts(products, 'housewarming').length, 1);
 });
+
+test('gift queries find the collection and hair ties find scrunchies without inventing stock', () => {
+  const products = [...items, { name: 'Crochet Hair Scrunchie', description: 'Floral hair accessory', tags: [] }];
+  assert.equal(searchProducts(products, 'crochet gifts').length, products.length);
+  assert.equal(searchProducts(products, 'crochet items').length, products.length);
+  assert.deepEqual(searchProducts(products, 'crochet hair tie').map(p => p.name), ['Crochet Hair Scrunchie']);
+  assert.deepEqual(searchProducts(products, 'crochet scrunchies').map(p => p.name), ['Crochet Hair Scrunchie']);
+  for (const query of ['crochet kit', 'crochet hook', 'crochet needle', 'crochet patterns', 'crochet sunflower keychain']) {
+    assert.deepEqual(searchProducts(products, query), []);
+  }
+});
