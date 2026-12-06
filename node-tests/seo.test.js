@@ -86,3 +86,30 @@ test('Google product feed exposes merchant-ready product data', () => {
   assert.match(feed, /<g:availability>in_stock<\/g:availability>/);
   assert.match(feed, /lotus\.webp/);
 });
+
+test('categories have unique metadata and self-canonical URLs while search stays noindex', () => {
+  const home = seoFor('/shop', { selected_tag: 'Home Decor' });
+  const doors = seoFor('/shop', { selected_tag: 'Door Hangings' });
+  assert.notEqual(home.meta_title, doors.meta_title);
+  assert.notEqual(home.meta_description, doors.meta_description);
+  assert.equal(home.canonical_url, `${SITE_URL}/shop?category=Home%20Decor`);
+  assert.equal(home.noindex, false);
+  assert.equal(seoFor('/shop', { search_query: 'flowers' }).noindex, true);
+  assert.equal(seoFor('/shop', { selected_tag: 'Not a category' }).canonical_url, `${SITE_URL}/shop`);
+});
+
+test('product metadata is concise and shipping markup matches checkout prices', () => {
+  const metadata = seoFor('/products/1', { product: { ...product, name: 'Handmade Crochet '.repeat(9), description: 'A handmade crochet gift '.repeat(20) } });
+  assert.ok(metadata.meta_title.length <= 70);
+  assert.ok(metadata.meta_description.length <= 160);
+  assert.equal(productSchema(product).offers.shippingDetails.shippingRate.value, '80.00');
+  assert.equal(productSchema({ ...product, price_paise: 100000 }).offers.shippingDetails.shippingRate.value, '0.00');
+  assert.equal(productSchema(product).offers.priceValidUntil, undefined);
+  assert.match(googleProductsXml([{ ...product, price_paise: 100000 }]), /<g:price>0\.00 INR<\/g:price><\/g:shipping>/);
+});
+
+test('sitemap includes categories and uses each product’s actual modification date', () => {
+  const sitemap = sitemapXml([{ ...product, updated_at: '2026-12-05T12:00:00Z' }]);
+  assert.match(sitemap, /shop\?category=Home%20Decor/);
+  assert.match(sitemap, /products\/lotus-holder<\/loc><lastmod>2026-12-05<\/lastmod>/);
+});

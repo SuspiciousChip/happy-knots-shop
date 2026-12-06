@@ -27,7 +27,7 @@ import { generateTotpSecret, totpUri, verifyTotp } from './owner-mfa.js';
 import { reviewDraft, reviewerDisplayName, reviewSummary } from './reviews.js';
 import { RETURN_REASONS, RETURN_RESOLUTIONS, RETURN_STATUSES, returnRequestDraft } from './returns.js';
 import { PARTIAL_COD_FEE_PAISE, PARTIAL_COD_PERCENT, paymentPlanTotals } from './payment-plans.js';
-import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, SITE_UPDATED, CONTACT_EMAIL, FAQS, JOURNAL_PATH, seoFor, organizationSchema, websiteSchema, faqSchema, productSchema, breadcrumbSchema, robotsText, sitemapXml, rssXml, googleProductsXml, llmsText } from './seo.js';
+import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, SITE_UPDATED, CONTACT_EMAIL, FAQS, JOURNAL_PATH, CATEGORY_SEO, categoryUrl, seoFor, organizationSchema, websiteSchema, faqSchema, productSchema, breadcrumbSchema, robotsText, sitemapXml, rssXml, googleProductsXml, llmsText } from './seo.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(root, '..');
@@ -316,10 +316,10 @@ async function publishInitialCatalog() {
     });
   } finally { await transaction.endSession(); }
 }
-async function catalog() { return products.find({ active: 1 }).project({ id: 1, name: 1, tags: 1, keywords: 1, category: 1, description: 1, price_paise: 1, compare_at_paise: 1, image: 1, images: 1, variants: 1, personalisation: 1, badge: 1, made_to_order: 1, stock: 1 }).sort({ id: -1 }).toArray(); }
+async function catalog() { return products.find({ active: 1 }).project({ id: 1, name: 1, tags: 1, keywords: 1, category: 1, description: 1, price_paise: 1, compare_at_paise: 1, image: 1, images: 1, variants: 1, personalisation: 1, badge: 1, made_to_order: 1, stock: 1, created_at: 1, updated_at: 1 }).sort({ id: -1 }).toArray(); }
 const tagNames = ['Personal Accessories & Clothing', 'Door Hangings', 'Wall Hangings', 'Home Decor'];
 const tagsFor = p => Array.isArray(p.tags) ? p.tags.filter(t => tagNames.includes(t)) : tagNames.includes(p.category) ? [p.category] : [];
-const publicProduct = p => ({ id: p.id, name: p.name, tags: tagsFor(p), keywords: Array.isArray(p.keywords) ? p.keywords : [], description: p.description, price_paise: p.price_paise, compare_at_paise: p.compare_at_paise > p.price_paise ? p.compare_at_paise : null, discount_percent: discountPercent(p.price_paise, p.compare_at_paise), image: p.image, images: Array.isArray(p.images) ? p.images : [], variants: Array.isArray(p.variants) ? p.variants.map(v => ({ ...v, discount_percent: discountPercent(v.price_paise, v.compare_at_paise) })) : [], personalisation: p.personalisation || null, badge: p.badge || null, made_to_order: !!p.made_to_order, stock: p.stock });
+const publicProduct = p => ({ id: p.id, created_at: p.created_at, updated_at: p.updated_at, name: p.name, tags: tagsFor(p), keywords: Array.isArray(p.keywords) ? p.keywords : [], description: p.description, price_paise: p.price_paise, compare_at_paise: p.compare_at_paise > p.price_paise ? p.compare_at_paise : null, discount_percent: discountPercent(p.price_paise, p.compare_at_paise), image: p.image, images: Array.isArray(p.images) ? p.images : [], variants: Array.isArray(p.variants) ? p.variants.map(v => ({ ...v, discount_percent: discountPercent(v.price_paise, v.compare_at_paise) })) : [], personalisation: p.personalisation || null, badge: p.badge || null, made_to_order: !!p.made_to_order, stock: p.stock });
 const schemaGraph = (...nodes) => ({ '@context': 'https://schema.org', '@graph': nodes });
 let cachedSitemap = sitemapXml([]);
 app.get('/sitemap.xml', async (_req, res) => {
@@ -381,7 +381,7 @@ app.get('/shop', wrap(async (req, res) => {
   const tag = tagNames.includes(req.query.category) ? req.query.category : null;
   const searchQuery = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 80) : '';
   const filtered = searchProducts(tag ? listing.filter(p => p.tags.includes(tag)) : listing, searchQuery);
-  render(res, 'catalog.html', { products: filtered, product_json: listing, tags: tagNames, selected_tag: tag, search_query: searchQuery, structured_data: schemaGraph(organizationSchema(), { '@type': 'CollectionPage', url: `${SITE_URL}/shop`, name: 'Handmade crochet products', description: 'Made-to-order crochet bags, flowers, accessories and home decor.', mainEntity: { '@type': 'ItemList', itemListElement: filtered.map((product, index) => ({ '@type': 'ListItem', position: index + 1, url: `${SITE_URL}/products/${product.id}`, name: product.name })) } }) });
+  render(res, 'catalog.html', { products: filtered, product_json: listing, tags: tagNames, selected_tag: tag, category_seo: tag ? CATEGORY_SEO[tag] : null, search_query: searchQuery, structured_data: schemaGraph(organizationSchema(), { '@type': 'CollectionPage', url: tag && !searchQuery ? categoryUrl(tag) : `${SITE_URL}/shop`, name: tag ? CATEGORY_SEO[tag].heading : 'Handmade crochet products', description: 'Made-to-order crochet bags, flowers, accessories and home decor.', mainEntity: { '@type': 'ItemList', itemListElement: filtered.map((product, index) => ({ '@type': 'ListItem', position: index + 1, url: `${SITE_URL}/products/${product.id}`, name: product.name })) } }) });
 }));
 app.get('/products/:id', wrap(async (req, res) => {
   const id = Number(req.params.id);

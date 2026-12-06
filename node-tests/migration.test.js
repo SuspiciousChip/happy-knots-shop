@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import nunjucks from 'nunjucks';
+import { CATEGORY_SEO, seoFor } from '../backend/seo.js';
 
 process.env.MONGODB_URI ||= 'mongodb://localhost:27017';
 process.env.FLASK_SECRET_KEY ||= 'test-only-secret';
@@ -91,6 +92,11 @@ test('customer shop, catalog, product, checkout, and account templates render', 
   assert.doesNotMatch(returnsPage, /P Palettes|ppalettes\.official|Jaipur/);
   assert.match(env.render('catalog.html', { ...base, tags: ['Door Hangings'] }), /class="site-footer"/);
   assert.match(env.render('catalog.html', { ...base, tags: ['Door Hangings'] }), /Door Hangings/);
+  const categoryPage = env.render('catalog.html', { ...base, ...seoFor('/shop', { selected_tag: 'Home Decor' }), selected_tag: 'Home Decor', category_seo: CATEGORY_SEO['Home Decor'], products: [{ id: 1, name: 'Crochet flowers', tags: [], stock: 1, price_paise: 50000 }] });
+  assert.match(categoryPage, /<title>Crochet Flowers &amp; Home Decor \| The Happy Knots<\/title>/);
+  assert.match(categoryPage, /rel="canonical" href="https:\/\/www.happyknots.shop\/shop\?category=Home%20Decor"/);
+  assert.match(categoryPage, /<h1>Crochet flowers &amp; home decor<\/h1>/);
+  assert.match(categoryPage, /<h2><a href="\/products\/1">Crochet flowers<\/a><\/h2>/);
   assert.match(env.render('product.html', { ...base, product: { id: 1, name: 'Example', price_paise: 200, tags: [], stock: 1 }, reviews: [], review_summary: { count: 0, average: 0 } }), /Add to bag/);
   const reviewPage = env.render('product.html', { ...base, product: { id: 1, name: 'Example', price_paise: 200, tags: [], stock: 1 }, reviews: [{ display_name: 'Asha K.', rating: 5, stars: '★★★★★', comment: 'Beautifully made and carefully finished.', created_at: '2026-11-19T10:00:00.000Z' }], review_summary: { count: 1, average: 5 }, can_review: true });
   assert.match(reviewPage, /Customer reviews/);
