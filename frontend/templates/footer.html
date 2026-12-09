@@ -1,5 +1,5 @@
 <footer class="site-footer" id="footer">
-  {% include 'christmas_footer.html' %}
+  {% if christmas_offer_active %}{% include 'christmas_footer.html' %}{% endif %}
   <div class="footer-main wrap">
     <div class="footer-column">
       <h2>Shop</h2>

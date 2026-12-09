@@ -15,6 +15,7 @@ import { INDIAN_STATES_AND_UTS, parseAddress, isCompleteAddress, formatAddress }
 import { verifyRecaptcha } from './recaptcha.js';
 import { FREE_SHIPPING_THRESHOLD_PAISE, STANDARD_SHIPPING_PAISE } from './shipping.js';
 import { orderTotals } from './order-totals.js';
+import { isChristmasOfferActive } from '../frontend/static/christmas-offer.js';
 import { searchProducts } from './search.js';
 import { checkoutSelection, discountPercent, pricedLines, withOrderItemImages } from './catalog-options.js';
 import { createLiveOrder, createTestOrder, fetchLivePayment, fetchTestPayment, isCapturedPayment, liveCredentials, testCredentials, verifyPaymentSignature, verifyWebhookSignature } from './razorpay.js';
@@ -76,6 +77,7 @@ const catalogDrafts = JSON.parse(fs.readFileSync(path.join(projectRoot, 'databas
 const env = nunjucks.configure(path.join(projectRoot, 'frontend', 'templates'), { autoescape: true, noCache: process.env.NODE_ENV !== 'production' });
 const render = (res, name, data = {}) => res.send(env.render(name, {
   csrf: res.locals.csrf, customer: res.locals.customer, is_owner: isOwner(res.locals.customer),
+  christmas_offer_active: isChristmasOfferActive(),
   ...seoFor(res.req.path, data), ...data
 }));
 env.addFilter('money', n => (Number(n || 0) / 100).toFixed(2));
@@ -498,6 +500,9 @@ app.post('/payments/razorpay/start', livePaymentsOnly, customerOnly, csrf, wrap(
   const receiptKey = digest(`${req.body.checkout_token}:${paymentPlan.plan}`);
   const previous = await onlinePayments.findOne({ checkout_receipt_key: receiptKey, customer_sub: res.locals.customer.sub, status: 'pending' });
   if (previous) return res.redirect(`/payments/razorpay/${previous.public_token}`);
+  const shownDiscount = req.body.shown_christmas_discount;
+  if (shownDiscount && shownDiscount !== String(totals.discount_paise))
+    return errorPage(res, 'Christmas offer changed', 'Return to checkout to review the updated total before paying.', 409);
   const token = random();
   const publicToken = token.slice(0, 32);
   const razorpayOrder = await createLiveOrder({ amountPaise, receipt: `hk_${crypto.randomBytes(12).toString('hex')}` });
