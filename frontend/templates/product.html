@@ -4,8 +4,9 @@
 {% block body %}
 {% include 'shop_header.html' %}
 <main class="wrap product-detail">
+  {% set display_offer = selected_variant or product %}
   <div class="product-detail-image">
-    <img id="productImage" src="{{ product.image or '/static/assets/featured/pink-crochet-bag.webp' }}" alt="{{ product.name }} handmade in India by The Happy Knots" fetchpriority="high" decoding="async">
+    <img id="productImage" src="{{ display_offer.image or product.image or '/static/assets/featured/pink-crochet-bag.webp' }}" alt="{{ product.name }} handmade in India by The Happy Knots" fetchpriority="high" decoding="async">
     {% if product.images|length > 1 %}<div class="product-gallery" aria-label="Product photos">
       {% for image in product.images %}<button type="button" data-product-image="{{ image }}" aria-label="View {{ product.name }} photo {{ loop.index }}"><img src="{{ image }}" alt="{{ product.name }} detail view {{ loop.index }}" loading="lazy" decoding="async"></button>{% endfor %}
     </div>{% endif %}
@@ -14,11 +15,11 @@
     <a href="/shop">← Back to products</a>
     <p class="eyebrow">{{ product.badge or 'Handmade crochet' }}</p>
     <h1>{{ product.name }}</h1>
-    <p class="detail-price" id="detailPrice">{% if product.compare_at_paise %}<del aria-label="Regular price">₹{{ product.compare_at_paise|money }}</del>{% endif %}<strong>₹{{ product.price_paise|money }}</strong>{% if product.discount_percent %}<span class="discount-badge">{{ product.discount_percent }}% off</span>{% endif %}</p>
+    <p class="detail-price" id="detailPrice">{% if display_offer.compare_at_paise > display_offer.price_paise %}<del aria-label="Regular price">₹{{ display_offer.compare_at_paise|money }}</del>{% endif %}<strong>₹{{ display_offer.price_paise|money }}</strong>{% if display_offer.discount_percent %}<span class="discount-badge">{{ display_offer.discount_percent }}% off</span>{% endif %}</p>
     <p>{{ product.description }}</p>
     <ul class="product-facts"><li>Handmade in India</li><li>Made to order</li><li>Estimated delivery in 10–15 days</li><li>Carefully packed for gifting</li></ul>
     {% if product.variants|length %}<label class="variant-choice" for="productVariant">Choose {{ 'set size' if product.name == 'Pink Crochet Lotus Flower Set' else 'style or colour' }}</label>
-    <select id="productVariant" required><option value="">Select an option</option>{% for variant in product.variants %}<option value="{{ variant.code }}">{{ variant.label }}</option>{% endfor %}</select>{% if product.variants[0].image %}<p class="detail-note">Colour previews are illustrative; handmade pieces may vary slightly.</p>{% endif %}{% endif %}
+    <select id="productVariant" required><option value="">Select an option</option>{% for variant in product.variants %}<option value="{{ variant.code }}"{% if selected_variant and selected_variant.code == variant.code %} selected{% endif %}>{{ variant.label }}</option>{% endfor %}</select>{% if product.variants[0].image %}<p class="detail-note">Colour previews are illustrative; handmade pieces may vary slightly.</p>{% endif %}{% endif %}
     {% if product.personalisation %}<label class="variant-choice" for="productPersonalisation">{{ product.personalisation.label }}</label><input id="productPersonalisation" type="text" autocomplete="off" required placeholder="Enter the name"><p class="detail-note">We’ll make this item with the name you enter.</p>{% endif %}
     <div class="tag-list">{% for tag in product.tags %}<a href="/shop?category={{ tag|urlencode }}">{{ tag }}</a>{% endfor %}</div>
     <p>{{ 'Made to order' if product.made_to_order else ('Available' if product.stock > 0 else 'Sold out') }}</p>
@@ -50,5 +51,5 @@
 {% include 'bag.html' %}
 <script>const products={{ product_json|json_safe }};</script>
 <script src="/static/shop-motion.js?v=viewport-flip-1" defer></script>
-<script src="/static/shop.js?v=discounts-1"></script>
+<script src="/static/shop.js?v=variant-landing-1"></script>
 {% endblock %}

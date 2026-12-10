@@ -28,7 +28,7 @@ import { generateTotpSecret, totpUri, verifyTotp } from './owner-mfa.js';
 import { reviewDraft, reviewerDisplayName, reviewSummary } from './reviews.js';
 import { RETURN_REASONS, RETURN_RESOLUTIONS, RETURN_STATUSES, returnRequestDraft } from './returns.js';
 import { PARTIAL_COD_FEE_PAISE, PARTIAL_COD_PERCENT, paymentPlanTotals } from './payment-plans.js';
-import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, SITE_UPDATED, CONTACT_EMAIL, FAQS, JOURNAL_PATH, CATEGORY_SEO, categoryUrl, seoFor, organizationSchema, websiteSchema, faqSchema, productSchema, breadcrumbSchema, robotsText, sitemapXml, rssXml, googleProductsXml, llmsText } from './seo.js';
+import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, SITE_UPDATED, CONTACT_EMAIL, FAQS, JOURNAL_PATH, CATEGORY_SEO, categoryUrl, seoFor, organizationSchema, websiteSchema, faqSchema, productSchema, selectedProductVariant, breadcrumbSchema, robotsText, sitemapXml, rssXml, googleProductsXml, llmsText } from './seo.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(root, '..');
@@ -394,6 +394,7 @@ app.get('/products/:id', wrap(async (req, res) => {
   ]);
   if (!product) return res.sendStatus(404);
   const publicItem = publicProduct(product);
+  const selectedVariant = selectedProductVariant(publicItem, req.query.variant);
   const customer = res.locals.customer;
   const [publishedReviews, customerReview, deliveredOrder] = await Promise.all([
     reviews.find({ product_id: id, status: 'approved' }).project({ rating: 1, comment: 1, display_name: 1, created_at: 1 }).sort({ created_at: -1 }).limit(100).toArray(),
@@ -403,9 +404,9 @@ app.get('/products/:id', wrap(async (req, res) => {
   const summary = reviewSummary(publishedReviews);
   const publicReviews = publishedReviews.map(review => ({ ...review, stars: '★'.repeat(review.rating) }));
   render(res, 'product.html', {
-    product: publicItem, product_json: listing.map(publicProduct), reviews: publicReviews, review_summary: summary,
+    product: publicItem, selected_variant: selectedVariant, product_json: listing.map(publicProduct), reviews: publicReviews, review_summary: summary,
     can_review: !!deliveredOrder && !customerReview, review_state: customerReview?.status || '', review_submitted: req.query.review === 'pending',
-    structured_data: schemaGraph(organizationSchema(), productSchema(publicItem, { reviews: publishedReviews, summary }), breadcrumbSchema(publicItem))
+    structured_data: schemaGraph(organizationSchema(), productSchema(publicItem, { reviews: publishedReviews, summary }, selectedVariant), breadcrumbSchema(publicItem))
   });
 }));
 app.post('/products/:id/reviews', customerOnly, csrf, wrap(async (req, res) => {

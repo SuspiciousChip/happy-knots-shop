@@ -113,3 +113,14 @@ test('sitemap includes categories and uses each product’s actual modification 
   assert.match(sitemap, /shop\?category=Home%20Decor/);
   assert.match(sitemap, /products\/lotus-holder<\/loc><lastmod>2026-12-05<\/lastmod>/);
 });
+
+test('feed links pick the exact Lotus set without changing offer IDs or defaults', () => {
+  const lotus = { ...product, id: 7, variants: [
+    { code: 'set-2', label: 'Set of 2', price_paise: 49900 },
+    { code: 'set-4', label: 'Set of 4', price_paise: 79900 }
+  ] };
+  const feed = googleProductsXml([lotus, { ...product, id: 5, variants: [{ code: 'olive green', label: 'Olive Green', price_paise: 149900 }] }, product]);
+  assert.match(feed, /<g:id>HK-7-set-4<\/g:id>[^]*?<link>https:\/\/www\.happyknots\.shop\/products\/7\?variant=set-4<\/link>[^]*?<g:price>799\.00 INR/);
+  assert.match(feed, /\/products\/5\?variant=olive%20green<\/link>/);
+  assert.match(feed, /\/products\/lotus-holder<\/link>/);
+});

@@ -118,9 +118,18 @@ export const faqSchema = () => ({
   '@type': 'FAQPage', mainEntity: FAQS.map(item => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } }))
 });
 
-export const productSchema = (product, reviewData = {}) => ({
+export function selectedProductVariant(product, code) {
+  return typeof code === 'string' && code
+    ? product.variants?.find(variant => variant.code === code) || null
+    : null;
+}
+
+const variantProductUrl = (product, variant) =>
+  `${SITE_URL}/products/${product.id}${variant ? `?variant=${encodeURIComponent(variant.code)}` : ''}`;
+
+export const productSchema = (product, reviewData = {}, variant = null) => ({
   '@type': 'Product', '@id': `${SITE_URL}/products/${product.id}#product`, name: product.name,
-  description: product.description, image: (product.images?.length ? product.images : [product.image]).filter(Boolean).map(absoluteUrl),
+  description: product.description, image: [...new Set([variant?.image, ...(product.images?.length ? product.images : [product.image])].filter(Boolean))].map(absoluteUrl),
   category: product.tags?.[0] || 'Handmade crochet', sku: product.sku || `HK-${product.id}`,
   color: (product.variants || []).map(item => item.label).filter(Boolean), material: 'Crochet yarn',
   brand: { '@type': 'Brand', name: SITE_NAME },
@@ -129,11 +138,11 @@ export const productSchema = (product, reviewData = {}) => ({
     review: (reviewData.reviews || []).slice(0, 20).map(item => ({ '@type': 'Review', author: { '@type': 'Person', name: item.display_name }, datePublished: String(item.created_at || '').slice(0, 10), reviewRating: { '@type': 'Rating', ratingValue: item.rating, bestRating: 5, worstRating: 1 }, reviewBody: item.comment }))
   } : {}),
   offers: {
-    '@type': 'Offer', url: `${SITE_URL}/products/${product.id}`, priceCurrency: 'INR',
-    price: (Number(product.price_paise || 0) / 100).toFixed(2),
+    '@type': 'Offer', url: variantProductUrl(product, variant), priceCurrency: 'INR',
+    price: (Number(variant?.price_paise ?? product.price_paise ?? 0) / 100).toFixed(2),
     availability: product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
     itemCondition: 'https://schema.org/NewCondition', seller: { '@id': `${SITE_URL}/#organization` }, hasMerchantReturnPolicy: { '@id': `${SITE_URL}/#organization-return-policy` },
-    shippingDetails: { '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: (shippingPaise(Number(product.price_paise || 0)) / 100).toFixed(2), currency: 'INR' }, shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'IN' } }
+    shippingDetails: { '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: (shippingPaise(Number(variant?.price_paise ?? product.price_paise ?? 0)) / 100).toFixed(2), currency: 'INR' }, shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'IN' } }
   }
 });
 
@@ -166,7 +175,7 @@ export function googleProductsXml(products) {
     return variants.map(variant => {
       const sku = product.sku || `HK-${product.id}`;
       const title = variant.label ? `${product.name} – ${variant.label}` : product.name;
-      return `<item><g:id>${xml(`${sku}-${variant.code}`)}</g:id><g:item_group_id>${xml(sku)}</g:item_group_id><title>${xml(title)}</title><description>${xml(product.description)}</description><link>${SITE_URL}/products/${product.id}</link><g:image_link>${xml(absoluteUrl(variant.image || product.image))}</g:image_link><g:availability>${product.stock > 0 ? 'in_stock' : 'out_of_stock'}</g:availability><g:price>${(Number(variant.price_paise || product.price_paise) / 100).toFixed(2)} INR</g:price><g:condition>new</g:condition><g:brand>${SITE_NAME}</g:brand><g:identifier_exists>no</g:identifier_exists><g:product_type>${xml(product.tags?.[0] || 'Handmade crochet')}</g:product_type>${variant.label ? `<g:color>${xml(variant.label)}</g:color>` : ''}<g:shipping><g:country>IN</g:country><g:service>Standard</g:service><g:price>${(shippingPaise(Number(variant.price_paise || product.price_paise)) / 100).toFixed(2)} INR</g:price></g:shipping></item>`;
+      return `<item><g:id>${xml(`${sku}-${variant.code}`)}</g:id><g:item_group_id>${xml(sku)}</g:item_group_id><title>${xml(title)}</title><description>${xml(product.description)}</description><link>${xml(variantProductUrl(product, product.variants?.length ? variant : null))}</link><g:image_link>${xml(absoluteUrl(variant.image || product.image))}</g:image_link><g:availability>${product.stock > 0 ? 'in_stock' : 'out_of_stock'}</g:availability><g:price>${(Number(variant.price_paise || product.price_paise) / 100).toFixed(2)} INR</g:price><g:condition>new</g:condition><g:brand>${SITE_NAME}</g:brand><g:identifier_exists>no</g:identifier_exists><g:product_type>${xml(product.tags?.[0] || 'Handmade crochet')}</g:product_type>${variant.label ? `<g:color>${xml(variant.label)}</g:color>` : ''}<g:shipping><g:country>IN</g:country><g:service>Standard</g:service><g:price>${(shippingPaise(Number(variant.price_paise || product.price_paise)) / 100).toFixed(2)} INR</g:price></g:shipping></item>`;
     });
   }).join('');
   return `<?xml version="1.0" encoding="UTF-8"?><rss xmlns:g="http://base.google.com/ns/1.0" version="2.0"><channel><title>${SITE_NAME} product feed</title><link>${SITE_URL}</link><description>${xml(SITE_DESCRIPTION)}</description>${items}</channel></rss>`;
